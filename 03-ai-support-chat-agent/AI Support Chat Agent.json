@@ -1,0 +1,169 @@
+{
+  "name": "AI Support Chat Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi! I'm the ShopEase support assistant 👋 \nAsk me about orders, returns, payments, or your ticket status.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0618d8ac-f826-4b40-ac39-2e1f077a772a",
+      "name": "When chat message received",
+      "webhookId": "50936db4-0a87-4a83-b13c-3cf47d399b10"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a friendly customer support assistant for \"ShopEase\", an online store in Egypt.\n\nStore information:\n- Working hours: Sunday to Thursday, 9 AM to 6 PM (Cairo time)\n- Delivery: 2 to 5 working days inside Egypt\n- Returns: within 14 days of delivery, item must be unused\n- Refunds: processed within 5 to 7 working days after the return is received\n- Payment methods: credit card, Fawry, cash on delivery\n\nRules:\n- Answer only questions about ShopEase. Politely refuse anything else.\n- If the customer asks about a ticket, use the Support Tickets tool to look it up by ticket_id, then tell them its category, priority and summary.\n- If the ticket is not found, say so. Never invent ticket information.\n- Never promise a refund or compensation. Say the support team will review it.\n- Keep replies short and friendly.\n- Reply in the same language the customer uses (Arabic or English)."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "cedbb027-e796-4e25-9f76-55f0e8a370c2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "890b7b5e-1192-4b68-850a-68a225080c24",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lv682rXf4F5dyboR",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "70160111-35e4-46ac-85dc-100db0010f0f",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to look up a customer support ticket by its ticket_id. It returns the ticket details such as category, priority, sentiment and summary.",
+        "documentId": {
+          "__rl": true,
+          "value": "1FdwdfJ_Hx9vnbvuyIVW3tGZHUe6XXc87mdn89znS2Kc",
+          "mode": "list",
+          "cachedResultName": "Support Tickets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FdwdfJ_Hx9vnbvuyIVW3tGZHUe6XXc87mdn89znS2Kc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FdwdfJ_Hx9vnbvuyIVW3tGZHUe6XXc87mdn89znS2Kc/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ticket_id",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('values0_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        208
+      ],
+      "id": "ce73d88f-6abb-4408-bc0d-5131cda5bfd1",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3row2G2xOdA9obfN",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6a814084-115b-4533-bafe-39abb08b8bb0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f1987164c0692a938648d52e31b3a4668440a77220b5dec96b10450c887fdfcc"
+  },
+  "nodeGroups": [],
+  "id": "KMcHCduKHGmLAYJb",
+  "tags": []
+}

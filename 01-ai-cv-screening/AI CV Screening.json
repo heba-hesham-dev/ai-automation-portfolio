@@ -1,0 +1,363 @@
+{
+  "name": "AI CV Screening",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Job Application ",
+        "formDescription": "Apply for junior Designer role",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Address ",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "CV",
+              "fieldType": "file",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "992e9a26-e627-46d7-9cc5-4cd448003426",
+      "name": "On form submission",
+      "webhookId": "30cf16ae-9d25-409f-b57b-d3b70850050c"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "Gemini 3 Flash Preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an HR assistant screening applicants for a Junior UI/UX Designer role.\n\nApplicant name: {{ $('On form submission').item.json['Full Name'] }}\n\nCV text:\n{{ $json.text }}\n\nEvaluate this CV for the role. Reply ONLY in this JSON format:\n{\n  \"score\": a number from 1 to 10,\n  \"decision\": \"Shortlist\" or \"Maybe\" or \"Reject\",\n  \"strengths\": \"short sentence\",\n  \"weaknesses\": \"short sentence\",\n  \"summary\": \"one sentence about the candidate\"\n}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "78733ccc-8436-452b-946b-70ee6a0c6c73",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "lv682rXf4F5dyboR",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "CV",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "711d4ecb-9a5a-4642-9607-68bc98207c80",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "747d3cfc-ce2f-4638-96d6-833a49e42897",
+              "name": "name",
+              "value": "={{ $('On form submission').item.json['Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "9621d604-bede-4047-862a-1064113c916d",
+              "name": "email",
+              "value": "={{ $('On form submission').item.json['Email Address '] }}",
+              "type": "string"
+            },
+            {
+              "id": "002bdf92-81d5-4349-a493-e31d46d451c5",
+              "name": "score",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, '')).score }}",
+              "type": "string"
+            },
+            {
+              "id": "ce52ee6e-55c5-4b2a-b530-3c6c2c913675",
+              "name": "decision ",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, '')).decision }}",
+              "type": "string"
+            },
+            {
+              "id": "a9654922-9804-49f9-93bf-af1e05475797",
+              "name": "strengths",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, '')).strengths }}",
+              "type": "string"
+            },
+            {
+              "id": "acbcc8fe-a49a-4898-8e22-461dbcfb737c",
+              "name": "weaknesses",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, '')).weaknesses }}",
+              "type": "string"
+            },
+            {
+              "id": "15d95d55-a613-498c-ac79-10e4194440fa",
+              "name": "summary ",
+              "value": "={{ JSON.parse($json.content.parts[0].text.replace(/```json|```/g, '')).summary }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        816,
+        0
+      ],
+      "id": "24ca9f8b-a7b4-44f5-a2a0-a2b1e0e881df",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1wMlSMNiPd6oLcjSS5CAsrFOESUwNxMYnTR6nVYRenQA",
+          "mode": "list",
+          "cachedResultName": "CV Screening Results",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wMlSMNiPd6oLcjSS5CAsrFOESUwNxMYnTR6nVYRenQA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wMlSMNiPd6oLcjSS5CAsrFOESUwNxMYnTR6nVYRenQA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision ",
+              "displayName": "decision ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "strengths",
+              "displayName": "strengths",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "weaknesses",
+              "displayName": "weaknesses",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary ",
+              "displayName": "summary ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "84141bb3-88ae-49bd-85cf-2445ae5be2c8",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3row2G2xOdA9obfN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.email }}",
+        "subject": "Application received – Junior UI/UX Designer",
+        "emailType": "text",
+        "message": "=Hi {{ $('Edit Fields').item.json.name }}, \n\nThank you for applying for the Junior UI/UX Designer role. We have received your CV and our team will review it soon. We will contact you if your profile matches the role.  \n\nBest regards,\nHiring Team",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        0
+      ],
+      "id": "25d4679b-1444-4fb2-bd98-9fd3ea5ec994",
+      "name": "Send a message",
+      "webhookId": "13b00af3-817d-4523-80d1-7f4852a8d35e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2FM9aAENmPhDDfBK",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "20c48369-a7e9-4f20-9a61-4c31e3731266",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f1987164c0692a938648d52e31b3a4668440a77220b5dec96b10450c887fdfcc"
+  },
+  "nodeGroups": [],
+  "id": "DhBBSew5EiIiO5u1",
+  "tags": []
+}
