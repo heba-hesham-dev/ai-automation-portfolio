@@ -59,7 +59,7 @@ All test data is fictional.
 <!-- Add your screenshots to the screenshots folder, then keep these lines -->
 ![Flow](./screenshots/flow.png)
 ![Manager email](./screenshots/manager-email.png)
-![Excel log](./screenshots/Leave Requests.png) 
+![Excel log](./screenshots/leave%20requests%20.png)
 ![Employee email](./screenshots/employee-email.png)
 
 ## Tools
